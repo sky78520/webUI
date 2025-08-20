@@ -1,0 +1,53 @@
+// [1]
+var obj = { result: 0 };
+
+obj.add = function(x, y) {
+    this.result = x + y;
+};
+obj.add(2, 3);
+console.log(obj);         // { result:5, add:[Function] }
+console.log(obj.result);  // 5
+console.log('1>----------');
+
+// [1-2]
+var obj = {};
+var add = function(x, y) {
+    this.result = x + y;
+};
+add(2, 3);
+console.log(obj);         // {}
+console.log(obj.result);  // undefined
+console.log('2>----------');
+
+// [2]
+var obj = { result: 0 };
+obj.add = function(x, y) {
+    function inner() {
+        this.result = x + y; // this=global
+    }
+    inner.bind(this)(); // this를 obj로 고정
+};
+obj.add(2, 3);
+console.log(obj);         // { result:5, add:[Function] }
+console.log(obj.result);  // 5
+console.log('3>----------');
+
+// [3]
+var obj = { result: 0 };
+obj.add = function(x, y) {
+    const inner = () => {
+        this.result = x + y; // this=obj
+    };
+    inner();
+};
+obj.add(2, 3);
+console.log(obj);         // { result:5, add:[Function] }
+console.log(obj.result);  // 5
+console.log('4>----------');
+
+// ✨ 차이점 요약 표
+// 케이스	호출 방식	this는 어디?	결과
+// [1]	obj.add()	obj	obj.result에 5 저장
+// [1-2]	add()	global	obj.result에 아무것도 안함
+// [2]	중첩 inner()	global	obj.result에 아무것도 안함
+// [3]	화살표 inner()	obj (상위 스코프 고정)	obj.result에 5 저장
